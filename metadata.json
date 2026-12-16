@@ -1,0 +1,6 @@
+{
+  "name": "MineMart Image Hub",
+  "description": "Private image hosting and direct public URL management hub for the MineMart fashion brand.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
