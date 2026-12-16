@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { AlertCircle, Eye, EyeOff, Loader2, Lock, Settings } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
-import { configIssues, supabaseEnvDiagnostics } from '../services/supabaseClient';
+import { configIssues } from '../services/supabaseClient';
 import { getFriendlyErrorMessage } from '../utils/format';
 
 export function LoginPage() {
@@ -171,34 +171,6 @@ export function LoginPage() {
             </form>
           </div>
         )}
-
-        <div className="mt-4 bg-white border border-slate-200 rounded-xl p-4 text-xs text-slate-600 space-y-1.5">
-          <div className="font-medium text-slate-800">Environment Diagnostics (Safe)</div>
-          <div className="font-mono flex items-center justify-between">
-            <span>import.meta.env</span>
-            <span className={supabaseEnvDiagnostics.hasImportMetaEnv ? 'text-emerald-700' : 'text-red-700'}>
-              {supabaseEnvDiagnostics.hasImportMetaEnv ? 'available' : 'missing'}
-            </span>
-          </div>
-          <div className="font-mono flex items-center justify-between">
-            <span>VITE_SUPABASE_URL</span>
-            <span className={supabaseEnvDiagnostics.hasSupabaseUrl ? 'text-emerald-700' : 'text-red-700'}>
-              {supabaseEnvDiagnostics.hasSupabaseUrl ? 'available' : 'missing'}
-            </span>
-          </div>
-          <div className="font-mono flex items-center justify-between">
-            <span>VITE_SUPABASE_ANON_KEY</span>
-            <span className={supabaseEnvDiagnostics.hasSupabaseAnonKey ? 'text-emerald-700' : 'text-red-700'}>
-              {supabaseEnvDiagnostics.hasSupabaseAnonKey ? 'available' : 'missing'}
-            </span>
-          </div>
-          <div className="font-mono flex items-center justify-between">
-            <span>Supabase Client</span>
-            <span className={supabaseEnvDiagnostics.isClientInitialized ? 'text-emerald-700' : 'text-amber-700'}>
-              {supabaseEnvDiagnostics.isClientInitialized ? 'initialized' : 'not initialized'}
-            </span>
-          </div>
-        </div>
 
         <p className="mt-6 text-center text-xs text-slate-400">
           Private workspace for MineMart fashion brand administration. Public registration is disabled.
