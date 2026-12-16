@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { AlertCircle, Eye, EyeOff, Loader2, Lock, Settings } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
+import { configIssues } from '../services/supabaseClient';
 import { getFriendlyErrorMessage } from '../utils/format';
 
 export function LoginPage() {
@@ -64,21 +65,31 @@ export function LoginPage() {
                   Supabase Environment Required
                 </h2>
                 <p className="mt-1 text-sm text-slate-600 leading-relaxed">
-                  Connect your Supabase project before signing in. Add these variables to your local environment or Vercel project settings:
+                  Connect your Supabase project before signing in. Vite reads these from <span className="font-mono">.env</span> or environment secrets (not <span className="font-mono">.env.example</span>).
                 </p>
               </div>
             </div>
 
+            {configIssues.length > 0 ? (
+              <div
+                role="alert"
+                className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1"
+              >
+                {configIssues.map((issue) => (
+                  <div key={issue}>{issue}</div>
+                ))}
+              </div>
+            ) : null}
+
             <div className="bg-slate-900 text-slate-100 rounded-lg p-3.5 font-mono text-xs space-y-1 overflow-x-auto">
               <div>VITE_SUPABASE_URL=https://your-project.supabase.co</div>
-              <div>VITE_SUPABASE_ANON_KEY=your-publishable-anon-key</div>
+              <div>VITE_SUPABASE_ANON_KEY=sb_publishable_...</div>
             </div>
 
             <ol className="text-xs text-slate-600 space-y-1.5 list-decimal pl-4 leading-relaxed">
+              <li>Add <span className="font-mono">VITE_SUPABASE_URL</span> and <span className="font-mono">VITE_SUPABASE_ANON_KEY</span> in Google AI Studio <strong>Settings → Secrets</strong> (or in <span className="font-mono">.env</span>) and restart the server.</li>
               <li>Run the SQL migrations in <span className="font-mono">supabase/migrations/</span> inside Supabase SQL Editor.</li>
-              <li>Create the single administrator user in Supabase Authentication and disable public signups.</li>
-              <li>Insert the admin account into <span className="font-mono">public.admin_users</span>.</li>
-              <li>Restart the dev server or redeploy after setting environment variables.</li>
+              <li>Create the single administrator user in Supabase Authentication and add them to <span className="font-mono">public.admin_users</span>.</li>
             </ol>
           </div>
         ) : (

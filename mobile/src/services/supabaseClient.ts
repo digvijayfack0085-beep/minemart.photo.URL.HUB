@@ -7,28 +7,59 @@ const rawUrl = (process.env.EXPO_PUBLIC_SUPABASE_URL ?? '').trim();
 const rawAnonKey = (process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '').trim();
 const rawShortBase = (process.env.EXPO_PUBLIC_SHORT_URL_BASE ?? '').trim();
 
-function isValidConfiguredUrl(url: string): boolean {
-  if (!url || url.includes('your-project-ref')) return false;
+function validateUrl(url: string): string | null {
+  if (!url) {
+    return 'EXPO_PUBLIC_SUPABASE_URL is missing.';
+  }
+  if (url.includes('your-project-ref')) {
+    return 'EXPO_PUBLIC_SUPABASE_URL still contains a placeholder value.';
+  }
   try {
     const parsed = new URL(url);
-    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+      return 'EXPO_PUBLIC_SUPABASE_URL must use https:// or http://.';
+    }
+    return null;
   } catch {
-    return false;
+    return 'EXPO_PUBLIC_SUPABASE_URL is not a valid URL.';
   }
 }
 
-function isValidConfiguredKey(key: string): boolean {
-  return Boolean(key && !key.includes('your-supabase'));
+function validatePublishableKey(key: string): string | null {
+  if (!key) {
+    return 'EXPO_PUBLIC_SUPABASE_ANON_KEY is missing.';
+  }
+  if (key.includes('your-supabase')) {
+    return 'EXPO_PUBLIC_SUPABASE_ANON_KEY still contains a placeholder value.';
+  }
+  if (key.startsWith('sb_secret_')) {
+    return 'EXPO_PUBLIC_SUPABASE_ANON_KEY must be a Publishable Key (sb_publishable_...) or anon JWT, never a secret key.';
+  }
+  const isPublishable = key.startsWith('sb_publishable_');
+  const isJwtAnon = key.startsWith('eyJ') && key.split('.').length === 3;
+  if (!isPublishable && !isJwtAnon && key.length < 20) {
+    return 'EXPO_PUBLIC_SUPABASE_ANON_KEY does not match a valid Supabase Publishable Key format.';
+  }
+  return null;
 }
+
+const urlIssue = validateUrl(rawUrl);
+const keyIssue = validatePublishableKey(rawAnonKey);
+
+export const configIssues: string[] = [
+  ...(urlIssue ? [urlIssue] : []),
+  ...(keyIssue ? [keyIssue] : []),
+];
+
+export const configurationErrorMessage: string | null =
+  configIssues.length > 0 ? configIssues.join(' ') : null;
 
 export const supabaseUrl = rawUrl.replace(/\/+$/, '');
 export const supabaseAnonKey = rawAnonKey;
-export const shortUrlBase = isValidConfiguredUrl(rawShortBase)
-  ? rawShortBase.replace(/\/+$/, '')
-  : '';
+export const shortUrlBase =
+  rawShortBase && !validateUrl(rawShortBase) ? rawShortBase.replace(/\/+$/, '') : '';
 
-export const isSupabaseConfigured =
-  isValidConfiguredUrl(supabaseUrl) && isValidConfiguredKey(supabaseAnonKey);
+export const isSupabaseConfigured = configIssues.length === 0;
 
 const SecureStoreAdapter = {
   getItem: (key: string) => SecureStore.getItemAsync(key),
@@ -50,7 +81,8 @@ export const supabase: SupabaseClient | null = isSupabaseConfigured
 export function requireSupabase(): SupabaseClient {
   if (!supabase) {
     throw new Error(
-      'Supabase is not configured. Set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY in mobile/.env.'
+      configurationErrorMessage ??
+        'Supabase is not configured. Set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY in mobile/.env.'
     );
   }
   return supabase;

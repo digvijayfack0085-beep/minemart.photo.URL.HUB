@@ -15,6 +15,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../hooks/useAuth';
 import type { AuthStackParamList } from '../navigation/types';
+import { configIssues } from '../services/supabaseClient';
 import { useTheme } from '../theme/ThemeContext';
 import { getFriendlyErrorMessage } from '../utils/format';
 
@@ -80,6 +81,18 @@ export function LoginScreen({ navigation }: Props) {
                   Supabase Configuration Required
                 </Text>
               </View>
+              {configIssues.length > 0 ? (
+                <View
+                  style={[
+                    styles.errorBox,
+                    { backgroundColor: colors.warningBg, borderColor: colors.warningBorder },
+                  ]}
+                >
+                  <Text style={[styles.errorText, { color: colors.warning }]}>
+                    {configIssues.join('\n')}
+                  </Text>
+                </View>
+              ) : null}
               <Text style={[styles.helperText, { color: colors.textSecondary }]}>
                 Create a <Text style={styles.mono}>mobile/.env</Text> file from{' '}
                 <Text style={styles.mono}>mobile/.env.example</Text> using your existing Supabase project URL and publishable anon key:
