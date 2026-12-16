@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { AlertCircle, Eye, EyeOff, Loader2, Lock, Settings } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
-import { configIssues } from '../services/supabaseClient';
+import { configIssues, supabaseEnvDiagnostics } from '../services/supabaseClient';
 import { getFriendlyErrorMessage } from '../utils/format';
 
 export function LoginPage() {
@@ -87,7 +87,7 @@ export function LoginPage() {
             </div>
 
             <ol className="text-xs text-slate-600 space-y-1.5 list-decimal pl-4 leading-relaxed">
-              <li>Add <span className="font-mono">VITE_SUPABASE_URL</span> and <span className="font-mono">VITE_SUPABASE_ANON_KEY</span> in Google AI Studio <strong>Settings → Secrets</strong> (or in <span className="font-mono">.env</span>) and restart the server.</li>
+              <li>Add <span className="font-mono">VITE_SUPABASE_URL</span> and <span className="font-mono">VITE_SUPABASE_ANON_KEY</span> in the Google AI Studio <strong>Secrets</strong> panel (or in <span className="font-mono">.env</span>) and refresh the Preview.</li>
               <li>Run the SQL migrations in <span className="font-mono">supabase/migrations/</span> inside Supabase SQL Editor.</li>
               <li>Create the single administrator user in Supabase Authentication and add them to <span className="font-mono">public.admin_users</span>.</li>
             </ol>
@@ -171,6 +171,34 @@ export function LoginPage() {
             </form>
           </div>
         )}
+
+        <div className="mt-4 bg-white border border-slate-200 rounded-xl p-4 text-xs text-slate-600 space-y-1.5">
+          <div className="font-medium text-slate-800">Environment Diagnostics (Safe)</div>
+          <div className="font-mono flex items-center justify-between">
+            <span>import.meta.env</span>
+            <span className={supabaseEnvDiagnostics.hasImportMetaEnv ? 'text-emerald-700' : 'text-red-700'}>
+              {supabaseEnvDiagnostics.hasImportMetaEnv ? 'available' : 'missing'}
+            </span>
+          </div>
+          <div className="font-mono flex items-center justify-between">
+            <span>VITE_SUPABASE_URL</span>
+            <span className={supabaseEnvDiagnostics.hasSupabaseUrl ? 'text-emerald-700' : 'text-red-700'}>
+              {supabaseEnvDiagnostics.hasSupabaseUrl ? 'available' : 'missing'}
+            </span>
+          </div>
+          <div className="font-mono flex items-center justify-between">
+            <span>VITE_SUPABASE_ANON_KEY</span>
+            <span className={supabaseEnvDiagnostics.hasSupabaseAnonKey ? 'text-emerald-700' : 'text-red-700'}>
+              {supabaseEnvDiagnostics.hasSupabaseAnonKey ? 'available' : 'missing'}
+            </span>
+          </div>
+          <div className="font-mono flex items-center justify-between">
+            <span>Supabase Client</span>
+            <span className={supabaseEnvDiagnostics.isClientInitialized ? 'text-emerald-700' : 'text-amber-700'}>
+              {supabaseEnvDiagnostics.isClientInitialized ? 'initialized' : 'not initialized'}
+            </span>
+          </div>
+        </div>
 
         <p className="mt-6 text-center text-xs text-slate-400">
           Private workspace for MineMart fashion brand administration. Public registration is disabled.

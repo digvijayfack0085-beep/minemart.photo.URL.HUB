@@ -2,8 +2,16 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 export const STORAGE_BUCKET = 'minemart-images';
 
-const rawUrl = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim() ?? '';
-const rawAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim() ?? '';
+const hasImportMetaEnv = typeof import.meta !== 'undefined' && Boolean(import.meta.env);
+
+const rawUrl =
+  typeof import.meta.env?.VITE_SUPABASE_URL === 'string'
+    ? import.meta.env.VITE_SUPABASE_URL.trim()
+    : '';
+const rawAnonKey =
+  typeof import.meta.env?.VITE_SUPABASE_ANON_KEY === 'string'
+    ? import.meta.env.VITE_SUPABASE_ANON_KEY.trim()
+    : '';
 
 function validateUrl(url: string): string | null {
   if (!url) {
@@ -70,6 +78,13 @@ export const supabase: SupabaseClient | null = isSupabaseConfigured
       },
     })
   : null;
+
+export const supabaseEnvDiagnostics = {
+  hasImportMetaEnv,
+  hasSupabaseUrl: Boolean(rawUrl),
+  hasSupabaseAnonKey: Boolean(rawAnonKey),
+  isClientInitialized: Boolean(supabase),
+} as const;
 
 export function requireSupabase(): SupabaseClient {
   if (!supabase) {
